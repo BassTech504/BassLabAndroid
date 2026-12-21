@@ -1,0 +1,44 @@
+name: Build BassLab APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'BassLabAndroid_Project.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extraer proyecto
+        run: unzip -q BassLabAndroid_Project.zip -d source
+
+      - name: Compilar APK
+        run: |
+          GRADLEW="$(find source -type f -name gradlew | head -n 1)"
+          if [ -z "$GRADLEW" ]; then
+            echo "No se encontró Gradle Wrapper"
+            exit 1
+          fi
+          chmod +x "$GRADLEW"
+          cd "$(dirname "$GRADLEW")"
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BassLab-APK
+          path: source/**/build/outputs/apk/debug/*.apk
