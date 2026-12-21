@@ -26,7 +26,6 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extraer proyecto
-        run: unzip -q BassLabAndroid_Project.zip -d- name: Extraer proyecto
   run: |
     ZIP_FILE="$(find . -maxdepth 3 -type f -iname '*.zip' | head -n 1)"
     if [ -z "$ZIP_FILE" ]; then
