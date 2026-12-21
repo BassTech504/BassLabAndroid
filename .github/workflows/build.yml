@@ -26,7 +26,16 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extraer proyecto
-        run: unzip -q BassLabAndroid_Project.zip -d source
+        run: unzip -q BassLabAndroid_Project.zip -d- name: Extraer proyecto
+  run: |
+    ZIP_FILE="$(find . -maxdepth 3 -type f -iname '*.zip' | head -n 1)"
+    if [ -z "$ZIP_FILE" ]; then
+      echo "No se encontró ningún archivo ZIP"
+      find . -maxdepth 3 -type f
+      exit 1
+    fi
+    echo "Extrayendo: $ZIP_FILE"
+    unzip -q "$ZIP_FILE" -d source
 
       - name: Compilar APK
         run: |
